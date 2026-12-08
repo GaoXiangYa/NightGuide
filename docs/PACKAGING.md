@@ -1,7 +1,7 @@
 # 三端真机打包 / 安装
 
-> 更新时间：2026-12-08  
-> 当前 H5/PWA 已构建并验证离线；iOS / Android / HarmonyOS 原生安装包**尚未在本机产出**。
+> 更新时间：2026-12-09  
+> H5/PWA 已构建并验证离线；**Android debug APK 已用 Capacitor WebView 壳产出并在模拟器验证**；iOS / HarmonyOS 原生安装包尚未产出。
 
 ## 一、先说明当前环境
 
@@ -12,7 +12,8 @@
 - Xcode（iOS 只能在 macOS 上构建）
 - DevEco Studio（HarmonyOS 构建依赖它）
 
-因此这台机器**无法直接生成** `.apk` / `.ipa` / `.hap`。这不是项目配置问题，是跨平台工具链限制。
+这台机器**无法直接生成官方 uni-app 的 `.apk` / `.ipa` / `.hap`**。这不是项目配置问题，是跨平台工具链限制。  
+本次已用 **Capacitor + Android SDK** 生成 Android WebView 壳 APK（见下文），它不是 HBuilderX 的 uni-app 原生离线包。
 
 现阶段真机可用路径有两条：
 
@@ -21,7 +22,40 @@
 
 ---
 
-## 二、立即在真机使用：PWA
+## 二、本次已产出的 Android APK（WebView 壳）
+
+文件：`release/nightguide-android-debug-0.1.0.apk`
+
+- 包名：`com.gaoxiang.nightguide`
+- 版本：`0.1.0` / versionCode `100`
+- minSdk 23，targetSdk 34，compileSdk 35
+- 使用 Capacitor 7 把 `dist/build/h5` 打进 WebView
+- debug 签名，可直接侧载安装；不能直接上架
+- 模拟器已验证：首页、搜索、药物列表/详情、复制剂量、硬件返回、断网冷启动
+
+### 重新构建
+
+```bash
+pnpm install
+pnpm build:h5
+cd android-shell
+npm install
+npx cap copy android
+npx cap sync android
+cd android
+./gradlew assembleDebug
+# 产物：android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+要求：JDK 21、Android SDK Platform 35 / Build-Tools 35.0.0、Gradle 8.11.1。
+
+### 限制
+
+- 这是 WebView 壳，不是 uni-app 原生离线包；没有原生插件能力。
+- 当前是 debug 证书，正式分发需要生成 release keystore 并改 `signingConfigs`。
+- iOS / HarmonyOS 仍需各自的官方工具链，不能用这个壳替代。
+
+## 三、立即在真机使用：PWA
 
 ### 构建
 
@@ -64,7 +98,7 @@ Service Worker 在 `localhost` 可用；手机通过局域网 IP 访问时是 HT
 
 ---
 
-## 三、正式原生包
+## 四、正式原生包（uni-app）
 
 ### 0. 先改三个占位值
 
@@ -122,7 +156,7 @@ Service Worker 在 `localhost` 可用；手机通过局域网 IP 访问时是 HT
 
 ---
 
-## 四、真机验收清单
+## 五、真机验收清单
 
 每端至少测一遍：
 
@@ -143,7 +177,7 @@ Service Worker 在 `localhost` 可用；手机通过局域网 IP 访问时是 HT
 
 ---
 
-## 五、还需要你提供的东西
+## 六、还需要你提供的东西
 
 要真正打出三端包，需要其中一台机器 + 账号：
 
@@ -157,7 +191,7 @@ Service Worker 在 `localhost` 可用；手机通过局域网 IP 访问时是 HT
 
 ---
 
-## 六、为什么不在 CI 里直接出三端包
+## 七、为什么不在 CI 里直接出三端包
 
 - Android/iOS 的 uni-app 原生打包依赖 HBuilderX 云打包或本地离线 SDK，GitHub Actions 的 Ubuntu runner 没有 HBuilderX/Android SDK。
 - iOS 需要 macOS runner + Apple 证书。

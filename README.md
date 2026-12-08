@@ -106,6 +106,7 @@ pnpm type-check    # vue-tsc 类型检查
 │   └── manifest.json
 ├── public/                  # PWA manifest、Service Worker、图标
 ├── native/                  # 原生打包用图标/启动图/商店图
+├── android-shell/           # Capacitor Android WebView 壳（已出 debug APK）
 ├── docs/
 │   ├── PACKAGING.md         # 三端打包/PWA 安装/验收清单
 │   └── screenshots/
@@ -229,9 +230,22 @@ fashao      → 发热
 
 ## 三端打包
 
-> **重要**：本仓库在 Linux 环境完成，已验证 H5/PWA 构建与离线；iOS / Android / HarmonyOS 原生安装包需要 Windows/macOS + HBuilderX + 对应 SDK，**尚未在本环境产出**。完整步骤、签名要求、真机验收清单见 [docs/PACKAGING.md](docs/PACKAGING.md)。
+> **状态**：H5/PWA 已验证；**Android debug APK 已产出并在模拟器验证**；iOS / HarmonyOS 原生包仍需 Windows/macOS + 对应 SDK。完整步骤、签名要求、真机验收清单见 [docs/PACKAGING.md](docs/PACKAGING.md)。
 
-### Android / iOS
+### Android APK（本次已产出）
+
+```text
+release/nightguide-android-debug-0.1.0.apk
+```
+
+- 包名 `com.gaoxiang.nightguide`，版本 `0.1.0`，minSdk 23 / targetSdk 34
+- 使用 **Capacitor 7 + Android WebView** 打入现有 H5 产物
+- debug 签名，可侧载；不能直接上架
+- 已验证首页、搜索、药物列表/详情、复制剂量、硬件返回、断网冷启动
+
+重新构建见 [android-shell/README.md](android-shell/README.md)。这不是 uni-app 原生离线包；正式上架仍建议走 HBuilderX。
+
+### Android / iOS（uni-app 原生）
 
 uni-app 的原生打包建议用 **HBuilderX**（不是命令行 `uni build`）：
 
@@ -298,10 +312,16 @@ pnpm build:h5
   - 分类浏览、全部条目、空结果兜底；
   - 浏览器控制台无报错。
 - PWA：manifest 200、Service Worker 注册成功、缓存 11 个资源，断网刷新仍能打开首页。
+- Android APK（模拟器 Android 15）：
+  - 首页、药物列表 147 条、详情页正常；
+  - 搜索「低钾」返回低钾血症；
+  - 复制剂量成功，系统剪贴板出现内容；
+  - 硬件返回：搜索页回首页，首页退出；
+  - 飞行模式冷启动仍可打开。
 
 **未验证 / 未包含**
 
-- iOS / Android / HarmonyOS 真机安装包（当前环境无 HBuilderX、Xcode、DevEco Studio）。
+- iOS / HarmonyOS 真机安装包（当前环境无 Xcode、DevEco Studio）。
 - 全部 245 页的完整结构化（首版完成第二章 + 第三章 57 条，第五章药物 + 第六章泵入 147 条）。
 - 账号、云同步、推送、多语言。
 - AI 语义检索。
