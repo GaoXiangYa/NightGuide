@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "scripts": {
     "dev:h5": "uni",
-    "build:h5": "uni build",
+    "build:h5": "uni build && node tools/copy-pwa.mjs",
     "type-check": "vue-tsc --noEmit"
   },
   "dependencies": {

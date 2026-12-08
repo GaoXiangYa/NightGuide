@@ -56,11 +56,21 @@ Flutter 官方不支持 HarmonyOS NEXT，需要 OpenHarmony 分支工具链；Re
 ```bash
 pnpm install
 pnpm dev:h5        # http://localhost:5173
-pnpm build:h5      # 产物在 dist/build/h5
+pnpm build:h5      # 产物在 dist/build/h5（含 PWA manifest + Service Worker）
 pnpm type-check    # vue-tsc 类型检查
 ```
 
 > `pnpm install` 可能会提示 `Ignored build scripts: esbuild...`。这是 pnpm 的构建脚本白名单提示，不影响本项目构建；`pnpm build:h5` 已实际验证通过。
+
+### 真机安装（PWA）
+
+`pnpm build:h5` 会把 `public/` 里的 PWA 文件复制到 `dist/build/h5`。部署到 **HTTPS** 静态站点后：
+
+- iPhone/iPad：Safari 打开 → 分享 → 添加到主屏幕
+- Android：Chrome → 菜单 → 安装应用/添加到主屏幕
+- HarmonyOS：华为浏览器 → 菜单 → 添加到桌面
+
+首次加载后会缓存 App Shell；断网后仍可打开已缓存内容。详细步骤和限制见 [docs/PACKAGING.md](docs/PACKAGING.md)。
 
 ## 目录结构
 
@@ -94,7 +104,11 @@ pnpm type-check    # vue-tsc 类型检查
 │   ├── types.ts
 │   ├── pages.json
 │   └── manifest.json
-├── docs/screenshots/
+├── public/                  # PWA manifest、Service Worker、图标
+├── native/                  # 原生打包用图标/启动图/商店图
+├── docs/
+│   ├── PACKAGING.md         # 三端打包/PWA 安装/验收清单
+│   └── screenshots/
 ├── tools/extract_pdf.py     # 从 source.pdf 抽取按页文本（开发用）
 ├── data/                    # 抽取缓存，不参与运行时
 └── source.pdf               # 原始 PDF，不提交到 Git
@@ -215,7 +229,7 @@ fashao      → 发热
 
 ## 三端打包
 
-> **重要**：本仓库在 Linux 环境完成，已验证 H5 构建与交互；iOS / Android / HarmonyOS 原生安装包需要本机安装对应 SDK，**尚未在本环境产出**。下面是可执行的打包路径。
+> **重要**：本仓库在 Linux 环境完成，已验证 H5/PWA 构建与离线；iOS / Android / HarmonyOS 原生安装包需要 Windows/macOS + HBuilderX + 对应 SDK，**尚未在本环境产出**。完整步骤、签名要求、真机验收清单见 [docs/PACKAGING.md](docs/PACKAGING.md)。
 
 ### Android / iOS
 
@@ -263,8 +277,9 @@ pnpm build:h5
 ```
 
 - 使用 hash 路由，静态托管不需要额外的 rewrite 规则。
-- 当前是纯静态、无后端；首次加载后数据都在本地。
-- 如需“安装到桌面/离线缓存”，在 `dist/build/h5` 上再加 manifest + Service Worker（首版未内置）。
+- 当前是纯静态、无后端；数据在本地。
+- PWA 已内置：`manifest.webmanifest` + `sw.js` + 图标；HTTPS 下可安装到桌面，首次加载后离线可用。
+- 必须部署在根路径 `/`；子路径部署需同步修改 manifest/SW/资源路径。
 
 ## 已验证 / 未验证
 
@@ -282,6 +297,7 @@ pnpm build:h5
   - 药物列表、药名/商品名搜索、药物详情、复制剂量/泵入方案；
   - 分类浏览、全部条目、空结果兜底；
   - 浏览器控制台无报错。
+- PWA：manifest 200、Service Worker 注册成功、缓存 11 个资源，断网刷新仍能打开首页。
 
 **未验证 / 未包含**
 
