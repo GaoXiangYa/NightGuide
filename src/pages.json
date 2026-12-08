@@ -1,0 +1,64 @@
+{
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "夜班速查"
+      }
+    },
+    {
+      "path": "pages/search/search",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "搜索"
+      }
+    },
+    {
+      "path": "pages/topic/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "速查条目"
+      }
+    },
+    {
+      "path": "pages/drugs/index",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "药物速查"
+      }
+    },
+    {
+      "path": "pages/drugs/detail",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "药物详情"
+      }
+    },
+    {
+      "path": "pages/favorites/favorites",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "收藏"
+      }
+    },
+    {
+      "path": "pages/about/about",
+      "style": {
+        "navigationStyle": "custom",
+        "navigationBarTitleText": "关于"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationStyle": "custom",
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "夜班速查",
+    "navigationBarBackgroundColor": "#070C14",
+    "backgroundColor": "#070C14",
+    "backgroundTextStyle": "dark",
+    "app-plus": {
+      "background": "#070C14"
+    }
+  }
+}

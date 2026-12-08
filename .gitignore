@@ -1,0 +1,9 @@
+node_modules/
+dist/
+unpackage/
+source.pdf
+data/raw/
+*.log
+.DS_Store
+.idea/
+.vscode/
